@@ -20,35 +20,77 @@ Physical webcam (/dev/video0)
 
 - **Linux** with the `v4l2loopback` kernel module available
 - **NVIDIA GPU** with CUDA drivers (RTX series recommended)
-- **[Nix](https://nixos.org/download/)** with flakes enabled
-- **[uv](https://docs.astral.sh/uv/)** (provided by the flake)
 
-## Bootstrap
+## Install
 
-First time setup, in order:
+### Option A: pip / uvx (recommended)
+
+Requires Python 3.13+ and [uv](https://docs.astral.sh/uv/).
+
+Install system dependencies (Debian/Ubuntu):
 
 ```bash
-# 1. Enter the dev shell (provides Python, uv, v4l2-ctl, native libs)
-nix develop
+sudo apt install v4l2loopback-dkms v4l-utils libgl1 libglib2.0-0 libsm6
+```
 
-# 2. Install Python dependencies (downloads PyTorch with CUDA — ~2.5 GB)
-uv sync
+Arch:
 
-# 3. Download the RVM model and verify your system
+```bash
+sudo pacman -S v4l2loopback-dkms v4l-utils
+```
+
+Then either run directly:
+
+```bash
+uvx bgvidya setup
+uvx bgvidya run
+```
+
+Or install as a persistent tool:
+
+```bash
+uv tool install bgvidya
+vidya setup
+vidya run
+```
+
+Or with plain pip:
+
+```bash
+pip install bgvidya
+vidya setup
+vidya run
+```
+
+### Option B: Nix flake (development)
+
+If you have [Nix](https://nixos.org/download/) with flakes enabled:
+
+```bash
+git clone https://github.com/gluck/vidya && cd vidya
+nix develop        # provides Python, uv, native libs, CUDA glue
+uv sync            # install Python deps (~2.5 GB for PyTorch+CUDA)
 uv run vidya setup
+```
 
-# 4. Create the virtual camera device (prompts for sudo password)
-uv run vidya loopback up
+## Quick start
 
-# 5. See what cameras are available
-uv run vidya cameras
+```bash
+# 1. Download the RVM model and verify your system
+vidya setup
 
-# 6. Configure your source camera and background
-uv run vidya config set camera.source /dev/video0
-uv run vidya config set background.color '#00B140'
+# 2. Create the virtual camera device (prompts for sudo)
+vidya loopback up
 
-# 7. Start background removal
-uv run vidya run
+# 3. See what cameras are available
+vidya cameras
+
+# 4. Configure your source camera and background
+vidya config set camera.source /dev/video0
+vidya config set background.color '#00B140'
+
+# 5. Start background removal
+vidya run
 ```
 
 Then in OBS: **Sources → Add → Video Capture Device → select "VidyaCam"**.
@@ -56,9 +98,8 @@ Then in OBS: **Sources → Add → Video Capture Device → select "VidyaCam"**.
 On subsequent sessions:
 
 ```bash
-nix develop            # enter the shell
-uv run vidya loopback up   # create the virtual camera (doesn't persist across reboots)
-uv run vidya run           # start background removal
+vidya loopback up   # create the virtual camera (doesn't persist across reboots)
+vidya run           # start background removal
 ```
 
 ## Commands
@@ -69,7 +110,7 @@ Discovers all physical webcams and virtual camera devices on your system.
 Shows each device's supported resolutions, pixel formats, and frame rates.
 
 ```
-$ uv run vidya cameras
+$ vidya cameras
 📷 Capture Devices:
   /dev/video0  Microsoft Modern Webcam  (uvcvideo)
     MJPG  1920x1080 @ 30 fps

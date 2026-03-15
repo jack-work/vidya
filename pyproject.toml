@@ -1,5 +1,5 @@
 [project]
-name = "vidya"
+name = "bgvidya"
 version = "0.1.0"
 description = "Real-time background removal CLI for webcam livestreaming"
 readme = "README.md"
@@ -19,6 +19,9 @@ dependencies = [
 
 [project.scripts]
 vidya = "vidya.cli:main"
+
+[tool.uv.build-backend]
+module-name = "vidya"
 
 [build-system]
 requires = ["uv_build>=0.9.26,<0.10.0"]
